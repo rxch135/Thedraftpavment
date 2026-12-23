@@ -125,8 +125,8 @@ function finish(){const m=st.log.filter(x=>x.me);$('live').hidden=true;$('done')
  const top=m.slice(0,all()?5:4).map(x=>`${x.k}. ${BY[x.id].n}, ${BY[x.id].p}`).join('\n'),n=st.trades.length;
  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(`My ${all()?'2027':team} mock draft${ov?` got ${/^[AF]/.test(ov)?'an':'a'} ${ov}`:''}${n?` with ${n} trade${n>1?'s':''}`:''}:\n\n${top}\n\nBeat it: `)+'&url='+encodeURIComponent('https://thedraftpavement.com/simulator.html');
  $('done').scrollIntoView();save(m)}
-function save(m){const s=$('saved');s.textContent='';if(!DB.url||!DB.key||!m.length)return;
- fetch(DB.url+'/rest/v1/rpc/submit_draft',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_draft:st.id,p_rounds:rounds,p_picks:m.map(x=>({k:x.k,t:x.t,id:x.id}))})})
+function save(m){const s=$('saved');s.textContent='';if(!DB.url||!DB.key||!m.some(x=>!BY[x.id].nodb))return;
+ fetch(DB.url+'/rest/v1/rpc/submit_draft',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_draft:st.id,p_rounds:rounds,p_picks:m.filter(x=>!BY[x.id].nodb).map(x=>({k:x.k,t:x.t,id:x.id}))})})
  .then(r=>{s.textContent=r.ok?'Your picks now count toward average draft position.':"We couldn't save these picks, so they won't count toward average draft position."}).catch(()=>{s.textContent="We couldn't save these picks, so they won't count toward average draft position."})}
 const h=decodeURIComponent(location.hash.slice(1));const b=[...$('teams').children].find(x=>x.dataset.t.toLowerCase()===h);if(b)b.click();else ready();
 }
