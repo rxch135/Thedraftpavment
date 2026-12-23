@@ -1,2 +1,2 @@
-// Fill these two in to start collecting community picks. The key here is the public one, which is safe to publish.
-window.DP_DB = { url: "", key: "" };
+// Saves simulator picks for average draft position. This is the publishable key, which is safe to be public.
+window.DP_DB = { url: "https://gxdlzscmdbziirrfncoq.supabase.co", key: "sb_publishable_J7C6-Rm3lR7__wcrXUb39g_86zoxbl_" };

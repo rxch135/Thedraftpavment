@@ -30,6 +30,7 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxx
 const fresh=()=>({id:uid(),i:0,left:P.slice(),log:[],trades:[],own:[''].concat(ORD.map(o=>o.t)),fut:Object.fromEntries(names.map(n=>[n,[1,2,3].map(r=>`f:${n}:${r}`)])),need:Object.fromEntries(names.map(n=>[n,T[n].needs.slice()])),got:Object.fromEntries(names.map(n=>[n,{}]))});
 const copy=s=>({...s,left:s.left.slice(),log:s.log.slice(),trades:s.trades.slice(),own:s.own.slice(),fut:Object.fromEntries(names.map(n=>[n,s.fut[n].slice()])),need:Object.fromEntries(names.map(n=>[n,s.need[n].slice()])),got:Object.fromEntries(names.map(n=>[n,{...s.got[n]}]))});
 function begin(){st=fresh();hist=[];tr=null;offers=null;pos='All';$('q').value='';$('setup').hidden=true;$('done').hidden=true;$('live').hidden=false;closeTrade();press($('pos'),$('pos').firstElementChild);$('live').scrollIntoView();step()}
+const last=()=>{const x=st.log.filter(x=>x.me).pop();return x?`<p>Your last pick: ${esc(BY[x.id].n)} ${badge(letter(x.g.x))}</p>`:''};
 const cur=()=>ORD[st.i],who=()=>st.own[st.i+1],me=()=>all()?who():team;
 const over=()=>!cur()||cur().rd>rounds;
 const mine=()=>all()||who()===team;
@@ -39,7 +40,7 @@ const nextMine=()=>picks(team).find(k=>ORD[k-1].rd<=rounds);
 function step(){clearTimeout(timer);drawLog();if(over())return finish();
  $('undo').disabled=!hist.length;$('trade').hidden=false;
  if(mine()){$('skip').hidden=true;show();return}
- const n=nextMine();$('clk').innerHTML=`<b>Pick ${st.i+1}: ${who()}</b><p>On the clock. ${n?`You're up at No. ${n}.`:'You have no picks left.'}</p>`;
+ const n=nextMine();$('clk').innerHTML=`<b>Pick ${st.i+1}: ${who()}</b><p>On the clock. ${n?`You're up at No. ${n}.`:'You have no picks left.'}</p>${last()}`;
  $('skip').hidden=false;$('skip').textContent=n?'Skip to my pick':'Finish the draft';$('av').innerHTML='';$('off').innerHTML='';$('ctl').hidden=true;
  timer=setTimeout(()=>{take(cpu());step()},st.i<32?320:110)}
 function cpu(){const k=st.i+1,t=who(),nd=st.need[t],got=st.got[t];let best=null,bs=1e9;const spread=1.2+k*.12;
@@ -49,11 +50,23 @@ function cpu(){const k=st.i+1,t=who(),nd=st.need[t],got=st.got[t];let best=null,
   if(h)s+=p.p==='QB'?400:h*(h>1?45:18);
   if(s<bs){bs=s;best=p}}
  return best}
-function take(p,m){const t=who();st.log.push({k:st.i+1,t,id:p.id,me:!!m});st.left.splice(st.left.indexOf(p),1);const n=st.need[t],j=n.indexOf(p.p);if(j>=0)n.splice(j,1);st.got[t][p.p]=(st.got[t][p.p]||0)+1;st.i++;offers=null}
-function drawLog(){const ev=st.log.map(x=>({k:x.k,me:x.me,h:`${x.k}. ${x.t}: ${esc(BY[x.id].n)}, ${BY[x.id].p}, ${esc(BY[x.id].s)}`})).concat(st.trades.map(x=>({k:x.at-.5,me:1,h:esc(x.txt)})));
+// grade = value (where he went against where we expect him to go) plus how badly the team needed the position
+const LET=[[97,'A+'],[93,'A'],[90,'A-'],[87,'B+'],[83,'B'],[80,'B-'],[77,'C+'],[73,'C'],[70,'C-'],[60,'D']];
+const letter=x=>(LET.find(([m])=>x>=m)||[0,'F'])[1];
+function grade(p,t,k){const n=st.need[t],j=n.indexOf(p.p),had=st.got[t][p.p]||0,e=p.r<=100?p.r:p.m,d=(k-e)/(4+k*.22);
+ let x=86+Math.max(-32,Math.min(10,d*(d<0?7:6))),why;
+ if(j>=0){x+=j<2?5:3;why=`Fills a need at ${p.p}`}
+ else if(had){x-=p.p==='QB'?18:4*had;why=`Pick No. ${had+1} at ${p.p}`}
+ else if(!n.length)why='Every listed need was already filled';
+ else{x-=p.p==='QB'&&k<=100?12:4;why=`${p.p} isn't a listed need`}
+ return{x:Math.max(50,Math.min(100,x)),why}}
+const gc=l=>l[0]==='A'?'ga':l[0]==='B'?'gb':l[0]==='C'?'gc':'gd';
+const badge=(l,big)=>`<span class="gr ${gc(l)}${big?' big':''}"><span class="vh">Grade </span>${l}</span>`;
+function take(p,m){const t=who();st.log.push({k:st.i+1,t,id:p.id,me:!!m,g:m?grade(p,t,st.i+1):null});st.left.splice(st.left.indexOf(p),1);const n=st.need[t],j=n.indexOf(p.p);if(j>=0)n.splice(j,1);st.got[t][p.p]=(st.got[t][p.p]||0)+1;st.i++;offers=null}
+function drawLog(){const ev=st.log.map(x=>({k:x.k,me:x.me,h:`${x.k}. ${x.t}: ${esc(BY[x.id].n)}, ${BY[x.id].p}, ${esc(BY[x.id].s)}${x.g?' '+badge(letter(x.g.x)):''}`})).concat(st.trades.map(x=>({k:x.at-.5,me:1,h:esc(x.txt)})));
  ev.sort((a,b)=>b.k-a.k);$('tk').innerHTML=ev.map(x=>`<li${x.me?' class="me"':''}>${x.h}</li>`).join('')||'<li>No picks yet.</li>'}
 function show(){const o=cur(),t=who(),n=st.need[t],via=o.t!==t?o.t:o.via;$('ctl').hidden=false;const rest=picks(t).slice(1,5);
- $('clk').innerHTML=`<b>Pick ${o.k}: ${t}, you're up</b><p>${via?'From the '+via+'. ':''}${n.length?'Needs: '+n.join(', ')+'.':'You filled every listed need.'}${rest.length?` Next: ${rest.join(', ')}.`:''}</p>`;
+ $('clk').innerHTML=`<b>Pick ${o.k}: ${t}, you're up</b><p>${via?'From the '+via+'. ':''}${n.length?'Needs: '+n.join(', ')+'.':'You filled every listed need.'}${rest.length?` Next: ${rest.join(', ')}.`:''}</p>${last()}`;
  if(!offers)offers=all()?[]:makeOffers();
  $('off').innerHTML=offers.length?`<h3>Trade offers</h3><ul class="ofr">${offers.map((f,i)=>`<li><span><b>${f.t}</b> want No. ${o.k}<small class="m">You get ${esc(say(f.get))}</small></span><button class="btn ln" type="button" data-o="${i}" aria-label="Accept the ${f.t} offer">Accept</button></li>`).join('')}</ul>`:'';
  list()}
@@ -101,12 +114,16 @@ $('tno').addEventListener('click',()=>{closeTrade();step()});
 
 function finish(){const m=st.log.filter(x=>x.me);$('live').hidden=true;$('done').hidden=false;
  $('dt').textContent=all()?'Your mock draft':`Your ${team} draft`;
- $('res').innerHTML=m.map(x=>{const p=BY[x.id],d=x.k-p.r,v=p.r>150?'Depth pick':p.r>100?'Sleeper':d>=8?`Steal: our No. ${p.r}`:d<=-15?`Reach: our No. ${p.r}`:`Fair value: our No. ${p.r}`;
-  return `<li><i>${x.k}</i><span><b>${esc(p.n)}</b><small>${p.p}, ${esc(p.s)}${all()?'. '+x.t:''}</small></span><span class="${p.r<=100?d>=8?'good':d<=-15?'bad':'':''}">${v}${p.st?`<small>${esc(p.st)}</small>`:''}${p.hon.length?`<small class="aw">${p.hon.map(esc).join(', ')}</small>`:''}</span></li>`}).join('')||'<li class="none">You traded out of every pick.</li>';
+ // early picks count more toward the overall grade
+ const wt=m.reduce((a,x)=>a+Math.sqrt(val(x.k)),0),ov=m.length?letter(m.reduce((a,x)=>a+x.g.x*Math.sqrt(val(x.k)),0)/wt):'';
+ const bs=m.slice().sort((a,b)=>b.g.x-a.g.x||a.k-b.k)[0],ws=m.slice().sort((a,b)=>a.g.x-b.g.x||a.k-b.k)[0];
+ $('ov').innerHTML=m.length?`${badge(ov,1)}<div><h3>Overall grade</h3><p>${m.length>1?`Best pick: ${esc(BY[bs.id].n)} at ${bs.k}.${ws.g.x<80?` Toughest to defend: ${esc(BY[ws.id].n)} at ${ws.k}.`:''}`:`${m.length} pick${m.length>1?'s':''}, graded on value and need.`}</p></div>`:'';
+ $('res').innerHTML=m.map(x=>{const p=BY[x.id],d=(x.k-p.r)/(4+x.k*.22),v=p.r>150?'Depth pick':p.r>100?'Sleeper':d>=.7?`Steal: our No. ${p.r}`:d<=-.8?`Reach: our No. ${p.r}`:`Fair value: our No. ${p.r}`;
+  return `<li><i>${x.k}</i><span><b>${esc(p.n)}</b> ${badge(letter(x.g.x))}<small>${p.p}, ${esc(p.s)}${all()?'. '+x.t:''}</small></span><span class="${p.r<=100?d>=.7?'good':d<=-.8?'bad':'':''}">${v}<small class="why">${esc(x.g.why)}</small>${p.st?`<small>${esc(p.st)}</small>`:''}${p.hon.length?`<small class="aw">${p.hon.map(esc).join(', ')}</small>`:''}</span></li>`}).join('')||'<li class="none">You traded out of every pick.</li>';
  const f=all()?[]:st.fut[team].filter(a=>a.split(':')[1]!==team),lost=all()?[]:[1,2,3].filter(r=>!st.fut[team].includes(`f:${team}:${r}`));
  $('trs').innerHTML=st.trades.length?`<h3>Your trades</h3><ul>${st.trades.map(x=>`<li>${esc(x.txt.slice(7))}</li>`).join('')}</ul>${f.length?`<p>Added for 2028: ${f.map(a=>`${a.split(':')[1]} ${RN[a.split(':')[2]]}`).join(', ')}.</p>`:''}${lost.length?`<p>Traded away for 2028: your ${lost.map(r=>RN[r]).join(', ')}.</p>`:''}`:'';
  const top=m.slice(0,all()?5:4).map(x=>`${x.k}. ${BY[x.id].n}, ${BY[x.id].p}`).join('\n'),n=st.trades.length;
- $('share').href='https://x.com/intent/post?text='+encodeURIComponent(`My ${all()?'2027':team} mock draft${n?` (${n} trade${n>1?'s':''})`:''}:\n\n${top}\n\nBeat it: `)+'&url='+encodeURIComponent('https://thedraftpavement.com/simulator.html');
+ $('share').href='https://x.com/intent/post?text='+encodeURIComponent(`My ${all()?'2027':team} mock draft${ov?` got ${/^[AF]/.test(ov)?'an':'a'} ${ov}`:''}${n?` with ${n} trade${n>1?'s':''}`:''}:\n\n${top}\n\nBeat it: `)+'&url='+encodeURIComponent('https://thedraftpavement.com/simulator.html');
  $('done').scrollIntoView();save(m)}
 function save(m){const s=$('saved');s.textContent='';if(!DB.url||!DB.key||!m.length)return;
  fetch(DB.url+'/rest/v1/rpc/submit_draft',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_draft:st.id,p_rounds:rounds,p_picks:m.map(x=>({k:x.k,t:x.t,id:x.id}))})})
