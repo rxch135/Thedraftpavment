@@ -1,0 +1,2 @@
+{const q=document.getElementById('q'),s=document.getElementById('ps'),L=[...document.querySelectorAll('.pl li')];
+const go=()=>{const v=q.value.trim().toLowerCase();let n=0;for(const l of L){const ok=(!s.value||l.dataset.p===s.value)&&(!v||l.dataset.q.includes(v));l.hidden=!ok;n+=ok}document.getElementById('none').hidden=n>0;document.getElementById('sleepers').hidden=![...document.querySelectorAll('#l2 li')].some(l=>!l.hidden)};q.addEventListener('input',go);s.addEventListener('change',go)}

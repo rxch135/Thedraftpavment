@@ -1,0 +1,1 @@
+{const d=new Date(),n=Math.round((Date.UTC(2027,3,29)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);if(n>0){document.getElementById('n').textContent=n;document.getElementById('t').textContent=(n===1?'day':'days')+' to the NFL Draft. April 29, 2027 in Washington, DC.'}}
