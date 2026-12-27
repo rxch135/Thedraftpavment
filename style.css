@@ -59,3 +59,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .new{margin:0 auto;padding-left:22px;max-width:1240px}.new li{margin-bottom:6px}.new li::marker{color:var(--yel)}
+
+#tr h4{margin:18px 0 0}#tr details{border-bottom:1px solid var(--line)}#tr summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;cursor:pointer;font-weight:600}#tr summary::before{content:"+";font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--yel);width:24px}#tr details[open] summary::before{content:"\2212"}#tr summary span{margin-left:auto;color:var(--mute);font-weight:400}#tr details .as{margin:4px 0 14px}
+.as .pt{color:var(--yel);font-weight:600}.as button[aria-pressed=true] .pt{color:#111}.ch{max-height:5.4em;overflow:auto;font-size:15px}.ofr .row{gap:8px}
+@media(max-width:480px){.ofr li{grid-template-columns:minmax(0,1fr)}}
