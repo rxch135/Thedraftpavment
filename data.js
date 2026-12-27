@@ -21,7 +21,7 @@ window.DP={"players": [{"id": "jeremiah-smith", "n": "Jeremiah Smith", "s": "Ohi
 {"id": "greg-johnson", "n": "Greg Johnson", "s": "Minnesota", "p": "IOL", "r": 21, "st": "0 sacks and 5 pressures allowed through late November", "h": "6'5\"", "w": 325, "hon": ["AP All-American (2nd team)", "All-Big Ten (1st team)"]},
 {"id": "boubacar-traore", "n": "Boubacar Traore", "s": "Notre Dame", "p": "EDGE", "r": 22, "st": "6 sacks, 12.5 TFL, 12 hurries", "h": "6'4\"", "w": 250, "hon": []},
 {"id": "zereoue-williams", "n": "Zereoue Williams", "s": "Utah", "p": "OT", "r": 23, "st": "2 sacks and 12 pressures allowed through late November", "h": "6'8\"", "w": 305, "hon": ["Big 12 co-Offensive Lineman of the Year", "AP All-American (3rd team)", "All-Big 12 (1st team)"]},
-{"id": "treydez-green", "n": "Trey'Dez Green", "s": "LSU", "p": "TE", "r": 24, "st": "47 catches, 569 yards, 4 TDs", "h": "6'6\"", "w": 240, "hon": ["All-SEC (3rd team)"]},
+{"id": "treydez-green", "n": "Trey'Dez Green", "s": "LSU", "p": "TE", "r": 24, "st": "47 catches, 569 yards, 4 TDs", "h": "6'7\"", "w": 240, "hon": ["All-SEC (3rd team)"]},
 {"id": "reed-harris", "n": "Reed Harris", "s": "Arizona State", "p": "WR", "r": 25, "st": "82 catches, 1,332 yards, 13 TDs", "h": "6'4\"", "w": 217, "hon": ["AP All-American (2nd team)", "All-Big 12 (1st team)"]},
 {"id": "david-stone", "n": "David Stone", "s": "Oklahoma", "p": "DT", "r": 26, "st": "47 tackles, 8.5 TFL, 5.5 sacks", "h": "6'3\"", "w": 310, "hon": ["AP All-American (3rd team)", "All-SEC (3rd team)"]},
 {"id": "jackson-harris", "n": "Jackson Harris", "s": "LSU", "p": "WR", "r": 27, "st": "61 catches, 925 yards, 9 TDs", "h": "6'2\"", "w": 202, "hon": ["All-SEC (2nd team)"]},
