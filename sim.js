@@ -1,3 +1,4 @@
+const gradeWords=g=>g.replace('+',' plus').replace('-',' minus');
 {
 const $=i=>document.getElementById(i),P=DP.players,ORD=DP.order,T=DP.teams,DB=window.DP_DB||{},names=Object.keys(T),LAST=ORD.length;
 const BY=Object.fromEntries(P.map(p=>[p.id,p]));
@@ -170,10 +171,10 @@ function finish(){const m=st.log.filter(x=>x.me);$('live').hidden=true;$('done')
  const line=(h,x)=>x?`<p><b>${h}:</b> ${esc(x)}</p>`:'';
  $('trs').innerHTML=st.trades.length?`<h3>Your trades</h3><ul>${st.trades.map(x=>`<li>${esc(x.txt.slice(7))}</li>`).join('')}</ul>${line('Players added',ls(plus,isP))}${line('Players traded away',ls(less,isP))}${line('Future picks added',ls(plus,a=>!isP(a)))}${line('Future picks traded away',ls(less,a=>!isP(a)))}`:'';
  const top=m.slice(0,all()?5:4).map(x=>`${x.k}. ${BY[x.id].n}, ${BY[x.id].p}`).join('\n'),n=st.trades.length;
- $('share').href='https://x.com/intent/post?text='+encodeURIComponent(`My ${all()?'2027':team} mock draft${ov?` got ${/^[AF]/.test(ov)?'an':'a'} ${ov}`:''}${n?` with ${n} trade${n>1?'s':''}`:''}:\n\n${top}\n\nBeat it: `)+'&url='+encodeURIComponent('https://thedraftpavement.com/simulator.html');
+ $('share').href='https://x.com/intent/post?text='+encodeURIComponent(`My ${all()?'2027':team} mock draft${ov?` got ${/^[AF]/.test(ov)?'an':'a'} ${gradeWords(ov)}`:''}${n?` with ${n} trade${n>1?'s':''}`:''}:\n\n${top}\n\nBeat it: `)+'&url='+encodeURIComponent('https://thedraftpavement.com/simulator.html');
  $('done').scrollIntoView();save(m);
  const got=plus.filter(isP).map(a=>pl(a).n);
- card(m,ov,got,`My ${all()?'2027':team} mock draft${ov?`: ${ov}`:''}. Beat it: https://thedraftpavement.com/simulator.html`)}
+ card(m,ov,got,`My ${all()?'2027':team} mock draft${ov?`: ${gradeWords(ov)}`:''}. Beat it: https://thedraftpavement.com/simulator.html`)}
 // draw the finished draft as a 1080 x 1350 picture people can share or save
 let cardId=0;
 async function card(m,ov,got,txt){const id=++cardId;for(const i of['sc','scs','scd'])$(i).hidden=true;
