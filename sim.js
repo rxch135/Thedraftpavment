@@ -171,7 +171,43 @@ function finish(){const m=st.log.filter(x=>x.me);$('live').hidden=true;$('done')
  $('trs').innerHTML=st.trades.length?`<h3>Your trades</h3><ul>${st.trades.map(x=>`<li>${esc(x.txt.slice(7))}</li>`).join('')}</ul>${line('Players added',ls(plus,isP))}${line('Players traded away',ls(less,isP))}${line('Future picks added',ls(plus,a=>!isP(a)))}${line('Future picks traded away',ls(less,a=>!isP(a)))}`:'';
  const top=m.slice(0,all()?5:4).map(x=>`${x.k}. ${BY[x.id].n}, ${BY[x.id].p}`).join('\n'),n=st.trades.length;
  $('share').href='https://x.com/intent/post?text='+encodeURIComponent(`My ${all()?'2027':team} mock draft${ov?` got ${/^[AF]/.test(ov)?'an':'a'} ${ov}`:''}${n?` with ${n} trade${n>1?'s':''}`:''}:\n\n${top}\n\nBeat it: `)+'&url='+encodeURIComponent('https://thedraftpavement.com/simulator.html');
- $('done').scrollIntoView();save(m)}
+ $('done').scrollIntoView();save(m);
+ const got=plus.filter(isP).map(a=>pl(a).n);
+ card(m,ov,got,`My ${all()?'2027':team} mock draft${ov?`: ${ov}`:''}. Beat it: https://thedraftpavement.com/simulator.html`)}
+// draw the finished draft as a 1080 x 1350 picture people can share or save
+let cardId=0;
+async function card(m,ov,got,txt){const id=++cardId;for(const i of['sc','scs','scd'])$(i).hidden=true;
+ try{
+  const F='"Barlow Condensed",Impact,sans-serif',B='Barlow,Arial,sans-serif',im=new Image();im.src='card-bg.jpg';
+  await Promise.all([im.decode(),Promise.race([Promise.all([document.fonts.load('700 80px "Barlow Condensed"'),document.fonts.load('600 36px Barlow')]).catch(()=>0),new Promise(r=>setTimeout(r,3000))])]);
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.drawImage(im,0,0,1080,1350);x.textBaseline='middle';
+  const t=(s,X,Y,z,f,w,max,col='#17181a',al='left')=>{x.fillStyle=col;x.textAlign=al;do x.font=`${w} ${z}px ${f}`;while(x.measureText(s).width>max&&z-->20);x.fillText(s,X,Y);return x.measureText(s).width};
+  const cut=(s,z,f,w,max)=>{x.font=`${w} ${z}px ${f}`;if(x.measureText(s).width<=max)return s;while(s&&x.measureText(s+'…').width>max)s=s.slice(0,-1);return s.trim()+'…'};
+  const BG={ga:'#1f7a3d',gb:'#2f6690',gc:'#e0a81c',gd:'#111'},box=(l,X,Y,w,h,z)=>{const k=gc(l);x.fillStyle=BG[k]||'#5b6068';x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,8):x.rect(X,Y,w,h);x.fill();t(l,X+w/2,Y+h/2+z*.04,z,F,700,w-8,k==='gc'?'#111':'#fff','center')};
+  const n=m.length,tn=st.trades.length;
+  t(all()?'2027 NFL mock draft, all 32 teams':'2027 NFL mock draft',64,160,38,B,600,700);
+  t(all()?'MY MOCK':team.toUpperCase(),58,272,184,F,700,ov?716:950);
+  if(ov){box(ov,826,146,190,170,140);t('Overall grade',921,340,27,B,600,200,'#17181a','center')}
+  t(`${n} pick${n===1?'':'s'}${tn?`, ${tn} trade${tn===1?'':'s'}`:` in ${rounds} round${rounds>1?'s':''}`}${got.length?`. Traded for ${got.length>2?got.slice(0,2).join(', ')+` and ${got.length-2} more`:got.join(' and ')}`:''}`,64,404,38,B,600,952);
+  const max=12,L=n>max?m.slice(0,max-1):m,R=n>max?max:Math.max(n,1),h=Math.min(n<4?162:108,648/R),two=h>=90,z=h>130?1.4:1;
+  L.forEach((q,i)=>{const p=BY[q.id],y=456+h*i,mid=y+h/2,sub=`${all()?q.t+', ':''}${p.p}, ${p.s}`;
+   t(String(q.k),64,mid,two?76*z:Math.min(54,h*.86),F,700,110*z,'#7d5600');
+   if(two){t(p.n,64+122*z,mid-16*z,58*z,F,700,850-122*z);t(sub,64+122*z,mid+29*z,30*z,B,600,850-122*z,'#3b3a36')}
+   else{const w=t(p.n,166,mid,Math.min(48,h*.78),F,700,470);x.textAlign='left';const s=cut(sub,28,B,600,730-w);t(s,166+w+18,mid+4,28,B,600,740-w,'#3b3a36')}
+   const bh=Math.min(58*z,h-12);box(letter(q.g.x),1016-80*z,mid-bh/2,80*z,bh,bh*.72);
+   if(i<R-1){x.fillStyle='#b9b7b0';x.fillRect(64,y+h-1.5,952,3)}});
+  if(n>max)t(`Plus ${n-max+1} more picks`,64,456+h*(max-.5),36,B,600,952);
+  if(!n)t('Traded out of every pick',64,510,58,F,700,952);
+  t('Think you can beat it?',64,1158,54,F,700,520);t('thedraftpavement.com',1016,1160,33,B,600,380,'#17181a','right');
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(id!==cardId||!bl)return;
+  const nm=`${(all()?'my':team.toLowerCase())}-mock-draft.jpg`,u=URL.createObjectURL(bl),file=new File([bl],nm,{type:'image/jpeg'});
+  if($('sci').src.startsWith('blob:'))URL.revokeObjectURL($('sci').src);
+  $('sci').src=u;$('sci').alt=`${all()?'My':team} mock draft card${ov?`, overall grade ${ov}`:''}: `+L.map(q=>`${q.k}. ${BY[q.id].n}`).join(', ');
+  const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  $('scn').textContent=matchMedia('(pointer:coarse)').matches?'Share it, or press and hold the picture to save it to your photos.':'Save it and post it anywhere.';
+  $('scs').hidden=!can;$('scs').onclick=()=>navigator.share({files:[file],text:txt}).catch(()=>{});
+  $('scd').href=u;$('scd').download=nm;$('scd').className=can?'btn ln':'btn';$('scd').hidden=false;$('sc').hidden=false
+ }catch(e){console.warn('no draft card',e)}}
 function save(m){const s=$('saved');s.textContent='';if(!DB.url||!DB.key||!m.some(x=>!BY[x.id].nodb))return;
  fetch(DB.url+'/rest/v1/rpc/submit_draft',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_draft:st.id,p_rounds:rounds,p_picks:m.filter(x=>!BY[x.id].nodb).map(x=>({k:x.k,t:x.t,id:x.id}))})})
  .then(r=>{s.textContent=r.ok?'Your picks now count toward average draft position.':"We couldn't save these picks, so they won't count toward average draft position."}).catch(()=>{s.textContent="We couldn't save these picks, so they won't count toward average draft position."})}
