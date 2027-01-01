@@ -77,3 +77,8 @@ footer{position:relative;margin-top:150px;color:#fff;background:var(--deep) url(
 @media(max-width:480px){.ofr li{grid-template-columns:minmax(0,1fr)}}
 
 .sc{max-width:420px;margin:22px 0 0}.sc img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 14px #0004}.sc .m{margin:10px 0 0}
+
+/* player stories */
+.story{max-width:720px!important;font-size:19px;line-height:1.6}.story>p{margin-bottom:18px}.story h2{margin:44px 0 14px}.story h3{margin:26px 0 8px}.story ul{margin:0 0 18px;padding-left:22px}.story li{margin-bottom:8px}.story li::marker{color:var(--acc)}.story p a,.story li a,.story td a{text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.story table{margin:6px 0 24px;font-size:17px;line-height:1.4}.story .nums tbody tr:last-child{font-weight:700}
+@media(max-width:760px){.story{font-size:18px}.story .nums{font-size:15px}.story .nums th,.story .nums td{padding-inline:4px}.story .nums th{line-height:1.2;vertical-align:bottom}.story .comps thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.story .comps tr{display:block;padding:14px 0;border-bottom:2px solid var(--line)}.story .comps td{display:block;border:0;padding:0 0 4px}.story .comps td:nth-child(1){color:var(--acc);font-weight:700}.story .comps td:nth-child(2){font-size:20px;font-weight:700}.story .comps td:nth-child(n+3)::before{content:attr(data-h) ": ";font-weight:700}}
