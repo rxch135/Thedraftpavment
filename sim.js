@@ -205,9 +205,13 @@ async function card(m,ov,got,txt){const id=++cardId;for(const i of['sc','scs','s
   if($('sci').src.startsWith('blob:'))URL.revokeObjectURL($('sci').src);
   $('sci').src=u;$('sci').alt=`${all()?'My':team} mock draft card${ov?`, overall grade ${ov}`:''}: `+L.map(q=>`${q.k}. ${BY[q.id].n}`).join(', ');
   const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-  $('scn').textContent=matchMedia('(pointer:coarse)').matches?'Share it, or press and hold the picture to save it to your photos.':'Save it and post it anywhere.';
+  // iPhones put downloads in Files, so there we open the share sheet with only the picture, which offers Save Image (goes to Photos)
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  $('scn').textContent=ios?(can?'To keep it, tap Save to Photos, then choose Save Image.':'Press and hold the picture, then choose Save to Photos.'):'Save it and post it anywhere.';
+  $('scd').textContent=ios?'Save to Photos':'Save your draft';
+  $('scd').onclick=ios?e=>{e.preventDefault();navigator.share({files:[file]}).catch(()=>{})}:null;
   $('scs').hidden=!can;$('scs').onclick=()=>navigator.share({files:[file],text:txt}).catch(()=>{});
-  $('scd').href=u;$('scd').download=nm;$('scd').className=can?'btn ln':'btn';$('scd').hidden=false;$('sc').hidden=false
+  $('scd').href=u;$('scd').download=nm;$('scd').className=can?'btn ln':'btn';$('scd').hidden=ios&&!can;$('sc').hidden=false
  }catch(e){console.warn('no draft card',e)}}
 function save(m){const s=$('saved');s.textContent='';if(!DB.url||!DB.key||!m.some(x=>!BY[x.id].nodb))return;
  fetch(DB.url+'/rest/v1/rpc/submit_draft',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_draft:st.id,p_rounds:rounds,p_picks:m.filter(x=>!BY[x.id].nodb).map(x=>({k:x.k,t:x.t,id:x.id}))})})
