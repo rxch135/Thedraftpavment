@@ -113,7 +113,7 @@ function makeOffers(){const k=st.i+1,V=val(k),out=[];const top=st.left.slice(0,8
  return out}
 let shut=new Set();
 function openTrade(b,give,get,from){clearTimeout(timer);tr={a:me(),b,give:new Set(give),get:new Set(get),from:!!from,ctr:null,n:0,note:''};shut=new Set();$('main').hidden=true;$('tr').hidden=false;$('clk').parentNode.hidden=true;
- $('tw').innerHTML=names.filter(n=>n!==tr.a).map(n=>{const k=picks(n)[0];return `<option value="${n}"${n===b?' selected':''}>${n}: ${k?`pick ${k}`:'no 2027 picks'}</option>`}).join('');drawTrade();$('live').scrollIntoView()}
+ $('tw').innerHTML=names.filter(n=>n!==tr.a).map(n=>[n,picks(n)[0]]).sort((x,y)=>(x[1]||999)-(y[1]||999)).map(([n,k])=>{return `<option value="${n}"${n===b?' selected':''}>${n}: ${k?`pick ${k}`:'no 2027 picks'}</option>`}).join('');drawTrade();$('live').scrollIntoView()}
 $('trade').addEventListener('click',()=>{if(!st||over())return;const m=mine(),k=st.i+1,other=m?st.own.slice(k+1).find(t=>t!==me()):who();openTrade(other,m?[k]:[],m?[]:[k])});
 $('tw').addEventListener('change',()=>{tr.b=$('tw').value;tr.get.clear();tr.from=false;tr.ctr=null;tr.n=0;tr.note='';drawTrade()});
 const btn=(a,sel,side,t)=>{let l,m='';if(isN(a))l=`No. ${a}, round ${ORD[a-1].rd}`;else if(isP(a)){const p=pl(a);l=p.n;m=`<small>${p.p}, age ${p.a}. Signed through ${p.u}. $${p.c}M cap hit in 2027</small>`}else{const[,y,o,r]=a.split(':');l=`${y} ${RN[r]}`;if(o!==t)m=`<small>From the ${o}</small>`}
