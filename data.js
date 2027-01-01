@@ -5,7 +5,7 @@ window.DP={"players": [{"id": "jeremiah-smith", "n": "Jeremiah Smith", "s": "Ohi
 {"id": "chris-cole", "n": "Chris Cole", "s": "Georgia", "p": "LB", "r": 5, "st": "6 sacks, 14.5 TFL", "h": "6'3\"", "w": 235, "hon": ["Bednarik Award", "Butkus Award", "AP All-American (1st team)", "All-SEC (1st team)"]},
 {"id": "charlie-becker", "n": "Charlie Becker", "s": "Indiana", "p": "WR", "r": 6, "st": "1,409 receiving yards, 15 TDs", "h": "6'3\"", "w": 209, "hon": ["AP All-American (2nd team)", "All-Big Ten (1st team)"]},
 {"id": "ashton-hampton", "n": "Ashton Hampton", "s": "Clemson", "p": "CB", "r": 7, "st": "2 INTs, 14 pass breakups", "h": "6'2\"", "w": 200, "hon": ["ACC Defensive Player of the Year", "AP All-American (1st team)", "All-ACC (1st team)"]},
-{"id": "cj-carr", "n": "CJ Carr", "s": "Notre Dame", "p": "QB", "r": 8, "st": "2,966 yards, 27 TDs, 4 INTs", "h": "6'2\"", "w": 210, "hon": []},
+{"id": "cj-carr", "n": "CJ Carr", "s": "Notre Dame", "p": "QB", "r": 8, "st": "2,966 yards, 27 TDs, 4 INTs", "h": "6'2\"", "w": 215, "hon": []},
 {"id": "dylan-stewart", "n": "Dylan Stewart", "s": "South Carolina", "p": "EDGE", "r": 9, "st": "20 tackles, 2.5 sacks in 8 games", "h": "6'5\"", "w": 245, "hon": ["All-SEC (2nd team)"]},
 {"id": "jordan-seaton", "n": "Jordan Seaton", "s": "LSU", "p": "OT", "r": 10, "st": "2 sacks allowed through late November", "h": "6'5\"", "w": 330, "hon": ["All-SEC (2nd team)"]},
 {"id": "xavier-gilliam", "n": "Xavier Gilliam", "s": "Tennessee", "p": "DT", "r": 11, "st": "7 sacks, 12.5 TFL, 11 hurries", "h": "6'2\"", "w": 305, "hon": ["Outland Trophy", "AP All-American (1st team)", "All-SEC (1st team)"]},
